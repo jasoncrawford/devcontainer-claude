@@ -1,6 +1,8 @@
 ignore:
-  - DL3007  # "Using latest is best avoided" — node:20 intentionally tracks LTS stream
+  - DL3007  # "Using latest is best avoided" — node:26-bookworm intentionally tracks the Node 26 LTS stream
   - DL3008  # "Pin versions in apt-get install" — impractical for a devcontainer base
   - DL3047  # "Avoid wget without progress bar" — used in external installer contexts
   - DL4001  # "Either use Wget or Curl but not both" — wget for installers, curl for Claude
   - DL4006  # "Set pipefail before pipe" — required by curl|bash and wget|sh installers
+  - DL3064  # "Potentially sensitive data in ARG/ENV" — false positive on ARG USERNAME=node
+  - DL3066  # "Non-numeric user-id" — `node` is the standard user of the official Node image

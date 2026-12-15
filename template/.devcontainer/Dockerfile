@@ -1,4 +1,4 @@
-FROM node:20
+FROM node:26-bookworm
 
 ARG TZ
 ENV TZ="$TZ"
@@ -56,6 +56,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN mkdir -p /usr/local/share/npm-global && \
   chown -R node:node /usr/local/share
 
+# hadolint ignore=DL3064
 ARG USERNAME=node
 
 # Persist bash history.
@@ -123,4 +124,5 @@ RUN chmod +x /usr/local/bin/init-firewall.sh /usr/local/bin/post-create.sh /usr/
   echo "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/node-firewall && \
   chmod 0440 /etc/sudoers.d/node-firewall && \
   chown -R node:node /home/node/.claude
+# hadolint ignore=DL3066
 USER node
