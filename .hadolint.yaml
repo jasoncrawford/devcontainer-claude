@@ -1,5 +1,5 @@
 ignore:
-  - DL3007  # "Using latest is best avoided" — node:24-bookworm intentionally tracks the Node 24 LTS stream
+  - DL3007  # "Using latest is best avoided" — node:26-bookworm intentionally tracks the Node 26 LTS stream
   - DL3008  # "Pin versions in apt-get install" — impractical for a devcontainer base
   - DL3047  # "Avoid wget without progress bar" — used in external installer contexts
   - DL4001  # "Either use Wget or Curl but not both" — wget for installers, curl for Claude

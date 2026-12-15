@@ -8,7 +8,7 @@
 # fails its dynamic link against glibc, crashing the subprocess on first
 # write (EPIPE on the stdin socket).
 #
-# This image is always Debian/glibc (FROM node:24-bookworm), so the musl variants are
+# This image is always Debian/glibc (FROM node:26-bookworm), so the musl variants are
 # never correct here. Remove them so the SDK's fallback picks the glibc binary.
 #
 # Projects that depend on @anthropic-ai/claude-agent-sdk should invoke this
