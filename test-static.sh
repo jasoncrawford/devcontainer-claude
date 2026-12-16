@@ -101,6 +101,46 @@ else
 fi
 
 echo ""
+echo "=== Secrets stay out of containerEnv ==="
+# containerEnv values become part of the container's configuration: the devcontainer
+# CLI prints them in the `docker run -e ...` command it logs on every `devcontainer up`,
+# and `docker inspect` exposes them. Secrets must go in remoteEnv, which is injected
+# only into processes the CLI starts and never appears in logs or container metadata.
+# Flag secret-looking names and any ${localEnv:...} pass-through (host values).
+SECRET_NAME_RE='TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY'
+check_container_env() {
+    local label="$1" json="$2" bad
+    bad=$(jq -r --arg re "$SECRET_NAME_RE" '
+        (.containerEnv // {}) | to_entries[]
+        | select((.key | test($re; "i")) or (.value | tostring | contains("${localEnv:")))
+        | .key' <<<"$json" | paste -sd, -)
+    if [[ -n "$bad" ]]; then
+        fail "$label: containerEnv has secret-like or \${localEnv:...} entries ($bad) — use remoteEnv"
+    else
+        pass "$label: no secrets in containerEnv"
+    fi
+}
+for f in template/.devcontainer/devcontainer.json .devcontainer/devcontainer.json \
+         src/setup/devcontainer-feature.json; do
+    check_container_env "$f" "$(cat "$f")"
+done
+# The example in SETUP.md is what new consumer projects copy, so check it too.
+setup_json=$(awk '/^```json$/ { if (!seen++) { inblock = 1; next } }
+                  inblock && /^```$/ { exit }
+                  inblock' SETUP.md)
+if jq empty <<<"$setup_json" 2>/dev/null; then
+    check_container_env "SETUP.md example" "$setup_json"
+    if jq -e '[.remoteEnv // {} | has("GH_TOKEN", "VERCEL_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN")] | all' \
+        <<<"$setup_json" >/dev/null; then
+        pass "SETUP.md example passes the auth tokens via remoteEnv"
+    else
+        fail "SETUP.md example should pass GH_TOKEN, VERCEL_TOKEN, CLAUDE_CODE_OAUTH_TOKEN via remoteEnv"
+    fi
+else
+    fail "SETUP.md: first \`\`\`json block is not valid JSON"
+fi
+
+echo ""
 echo "=== Shell script linting (shellcheck) ==="
 run "template/init-firewall.sh" \
     shellcheck template/.devcontainer/init-firewall.sh
