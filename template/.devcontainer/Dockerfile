@@ -112,6 +112,10 @@ RUN curl -fsSL https://claude.ai/install.sh | bash -s ${CLAUDE_CODE_CHANNEL}
 # Install brunel (Claude Code agent shell) from the npm registry.
 # This is a fallback: post-create.sh installs brunel-agent@latest on every new container,
 # so containers get the current release even when this image is stale.
+# Don't install via the `github:jasoncrawford/brunel` shorthand: npm's git-dep path
+# (clone+pack+nested install) races on packages with many optional native-binary deps
+# and fails with TAR_ENTRY_ERROR. Registry installs use the plain tarball path and are
+# unaffected.
 # hadolint ignore=DL3016
 RUN npm install -g brunel-agent
 
