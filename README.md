@@ -9,6 +9,7 @@ The container runs with an outbound firewall (allowlist-only), so Claude can bro
 - Outbound firewall: GitHub, npm, VS Code, and Claude's required domains — everything else blocked
 - IPv6 fully blocked
 - Superpowers plugins pre-installed
+- Latest published brunel-agent installed on container creation
 - Persistent `.claude` volume so Claude's memory survives container restarts
 - Safe to run with `--dangerously-skip-permissions`
 

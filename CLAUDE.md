@@ -25,6 +25,8 @@ CI runs `test-static.sh` on every push/PR via `.github/workflows/ci.yml`.
 
 **Plugins**: No plugins bind mount. Installed fresh via `postCreateCommand: "claude plugin install superpowers@claude-plugins-official"`. Runs before the firewall is set up (intentional).
 
+**brunel**: `post-create.sh` runs `npm install -g brunel-agent@latest` on every new container, so brunel stays current even when the image is stale. The Dockerfile also installs `brunel-agent` from npm as a fallback; if the post-create install fails, it warns and continues with the image's copy.
+
 **settings.json**: Must exist as a *file* on the host before container start. Run `./host-setup.sh` once to ensure all required host paths exist.
 
 **Volume orphaning**: The `.claude` volume is keyed to `devcontainerId`. Rebuilding after config changes orphans the old volume. Clean up with `docker volume prune`.
