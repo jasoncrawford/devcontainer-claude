@@ -134,9 +134,37 @@ for tool in git gh jq delta ip6tables iptables ipset; do
 done
 
 if exec_node which brunel &>/dev/null; then
-    pass "brunel is installed"
+    pass "brunel is installed (image fallback)"
 else
-    fail "brunel is not installed"
+    fail "brunel is not installed (image fallback)"
+fi
+
+# ── brunel post-create install ────────────────────────────────────────────────
+# Run post-create.sh's brunel install line (the full script needs Claude auth for the
+# plugin install) and check it leaves the latest published release installed.
+
+echo ""
+echo "=== brunel post-create install ==="
+# Downgrade first so the check proves post-create upgrades a stale image copy.
+exec_node npm install -g brunel-agent@0.3.0 &>/dev/null
+brunel_line=$(grep -E '^npm install -g brunel-agent@latest' template/.devcontainer/post-create.sh)
+if [[ -n "$brunel_line" ]] && exec_node bash -c "$brunel_line"; then
+    pass "post-create brunel install succeeds"
+else
+    fail "post-create brunel install failed"
+fi
+latest=$(exec_node npm view brunel-agent version 2>/dev/null)
+installed=$(exec_node npm ls -g brunel-agent --depth=0 --json 2>/dev/null \
+    | jq -r '.dependencies["brunel-agent"].version // empty')
+if [[ -n "$latest" && "$installed" == "$latest" && "$latest" != "0.3.0" ]]; then
+    pass "post-create upgraded stale brunel-agent 0.3.0 to latest ($installed)"
+else
+    fail "brunel-agent installed '$installed', latest is '$latest'"
+fi
+if exec_node which brunel &>/dev/null; then
+    pass "brunel is on PATH after post-create install"
+else
+    fail "brunel is not on PATH after post-create install"
 fi
 
 # ── node_modules volume isolation ─────────────────────────────────────────────

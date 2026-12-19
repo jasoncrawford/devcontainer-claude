@@ -81,7 +81,7 @@ Automatically, without any configuration in the project:
 - **Mounts**: `.claude` volume (per project, keyed to devcontainerId), plus bind mounts for skills, commands, settings.json, projects, gitconfig, and `.claude-host`.
 - **Environment**: `NODE_OPTIONS`, `CLAUDE_CONFIG_DIR`, `POWERLEVEL9K_DISABLE_GITSTATUS`. Auth tokens (`GH_TOKEN`, `VERCEL_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`) must be set in each project's `remoteEnv` (see step 1) — the feature cannot inject host env vars at Docker build time.
 - **VS Code extensions**: Claude Code, ESLint, Prettier, GitLens.
-- **Lifecycle**: On create, runs `/usr/local/bin/post-create.sh` (seeds `.claude.json` from host, installs superpowers plugin). On start, runs `/usr/local/bin/post-start.sh` (runs the firewall script). Both scripts are baked into the base image.
+- **Lifecycle**: On create, runs `/usr/local/bin/post-create.sh` (seeds `.claude.json` from host, installs the latest published `brunel-agent` from npm, installs superpowers plugin). On start, runs `/usr/local/bin/post-start.sh` (runs the firewall script). Both scripts are baked into the base image.
 - **Capabilities**: `NET_ADMIN` and `NET_RAW` (required for iptables).
 
 ## Running Claude with skip-permissions

@@ -11,6 +11,12 @@ fi
 # Fails silently if the dir doesn't exist or is non-empty (already installed) — both are fine.
 rmdir /home/node/.claude/plugins 2>/dev/null || true
 
+# Install the latest published brunel-agent. The image has a copy baked in, but it's
+# only as fresh as the last image publish (and the locally cached image may be older).
+# On failure, warn and continue: the image's copy is still usable.
+# NPM_CONFIG_PREFIX is node-owned, so no sudo needed. Runs before the firewall is up.
+npm install -g brunel-agent@latest || echo "WARNING: brunel-agent@latest install failed; using the image's copy" >&2
+
 # Install superpowers plugin.
 # Note: runs before the firewall is set up (postStartCommand) — this is intentional.
 claude plugin marketplace add obra/superpowers-marketplace

@@ -94,10 +94,30 @@ fi
 
 echo ""
 echo "=== Brunel installation ==="
-if grep -q "jasoncrawford/brunel/archive/refs/heads/main.tar.gz" template/.devcontainer/Dockerfile; then
-    pass "Dockerfile installs brunel from GitHub archive tarball URL"
+# post-create.sh installs the latest published brunel-agent on every new container, so
+# containers don't run whatever brunel was current when the image was last published.
+if grep -qE '^[^#]*npm install -g brunel-agent@latest' template/.devcontainer/post-create.sh; then
+    pass "post-create.sh installs brunel-agent@latest from npm"
 else
-    fail "Dockerfile does not install brunel (expected: install from brunel archive tarball URL)"
+    fail "post-create.sh does not install brunel-agent@latest"
+fi
+# A failed install must not abort post-create: the image's fallback copy is still usable.
+if grep -qE '^[^#]*npm install -g brunel-agent@latest.*\|\|' template/.devcontainer/post-create.sh; then
+    pass "post-create.sh continues if the brunel install fails"
+else
+    fail "post-create.sh brunel install should warn and continue on failure (use ||)"
+fi
+# The image keeps a fallback copy, installed from the npm registry (a published release),
+# not from an unreleased snapshot of brunel's main branch.
+if grep -qE '^RUN npm install -g brunel-agent' template/.devcontainer/Dockerfile; then
+    pass "Dockerfile installs fallback brunel-agent from npm"
+else
+    fail "Dockerfile should install fallback brunel-agent from npm"
+fi
+if grep -q "brunel/archive/refs/heads/main" template/.devcontainer/Dockerfile; then
+    fail "Dockerfile still installs brunel from the main-branch tarball"
+else
+    pass "Dockerfile does not install brunel from the main-branch tarball"
 fi
 
 echo ""
